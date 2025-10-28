@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温馨提示</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        .tip-window {
+            position: absolute;
+            width: 250px;
+            height: 60px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            padding: 10px;
+            box-sizing: border-box;
+            animation: fadeIn 0.5s ease-in;
+            z-index: 1000;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .tip-window:hover {
+            transform: scale(1.05);
+            transition: transform 0.2s ease;
+        }
+        
+        .controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 2000;
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+        }
+        
+        button:hover {
+            background: #45a049;
+        }
+        
+        .stop-btn {
+            background: #f44336;
+        }
+        
+        .stop-btn:hover {
+            background: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <button onclick="startTips()">开始温馨提醒</button>
+        <button class="stop-btn" onclick="stopTips()">停止提醒</button>
+        <button onclick="clearAll()">清除所有</button>
+    </div>
+    
+    <div class="container" id="container"></div>
+
+    <script>
+        let tipInterval;
+        let tipCount = 0;
+        const maxTips = 50; // 限制最大窗口数量
+        
+        const tips = [
+            '多喝水哦～', '保持微笑呀', '每天都要元气满满',
+            '记得吃水果', '保持好心情', '好好爱自己', '我想你了',
+            '梦想成真', '期待下一次见面', '金榜题名', '顺顺利利', '早点休息',
+            '愿所有烦恼都消失', '别熬夜', '今天过得开心嘛', '天冷了，多穿衣服'
+        ];
+        
+        const bgColors = [
+            'lightpink', 'skyblue', 'lightgreen', 'lavender',
+            'lightyellow', 'plum', 'coral', 'bisque', 'aquamarine',
+            'mistyrose', 'honeydew', 'lavenderblush', 'oldlace'
+        ];
+        
+        function getRandomTip() {
+            return tips[Math.floor(Math.random() * tips.length)];
+        }
+        
+        function getRandomColor() {
+            return bgColors[Math.floor(Math.random() * bgColors.length)];
+        }
+        
+        function getRandomPosition() {
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const tipWidth = 250;
+            const tipHeight = 60;
+            
+            const x = Math.random() * (windowWidth - tipWidth);
+            const y = Math.random() * (windowHeight - tipHeight);
+            
+            return { x, y };
+        }
+        
+        function createTipWindow() {
+            if (tipCount >= maxTips) return;
+            
+            const container = document.getElementById('container');
+            const tipWindow = document.createElement('div');
+            const tip = getRandomTip();
+            const bgColor = getRandomColor();
+            const position = getRandomPosition();
+            
+            tipWindow.className = 'tip-window';
+            tipWindow.textContent = tip;
+            tipWindow.style.backgroundColor = bgColor;
+            tipWindow.style.left = position.x + 'px';
+            tipWindow.style.top = position.y + 'px';
+            
+            container.appendChild(tipWindow);
+            tipCount++;
+            
+            // 20秒后自动移除
+            setTimeout(() => {
+                if (tipWindow.parentNode) {
+                    tipWindow.parentNode.removeChild(tipWindow);
+                    tipCount--;
+                }
+            }, 20000);
+        }
+        
+        function startTips() {
+            if (tipInterval) return;
+            
+            tipInterval = setInterval(() => {
+                createTipWindow();
+            }, 100); // 每100毫秒创建一个窗口
+        }
+        
+        function stopTips() {
+            if (tipInterval) {
+                clearInterval(tipInterval);
+                tipInterval = null;
+            }
+        }
+        
+        function clearAll() {
+            stopTips();
+            const container = document.getElementById('container');
+            container.innerHTML = '';
+            tipCount = 0;
+        }
+        
+        // 页面加载完成后自动开始
+        window.onload = function() {
+            setTimeout(startTips, 1000);
+        };
+    </script>
+</body>
+</html>
